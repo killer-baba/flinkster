@@ -1,0 +1,6 @@
+{"sensor_id": "sensor-A1", "temperature": 45.23, "unit": "celsius", "location": "zone-A1", "timestamp": "2024-03-06T10:00:00+00:00"}
+{"sensor_id": "sensor-B2", "temperature": 72.85, "unit": "celsius", "location": "zone-B2", "timestamp": "2024-03-06T10:00:01+00:00"}
+{"sensor_id": "sensor-C3", "temperature": 91.10, "unit": "celsius", "location": "zone-C3", "timestamp": "2024-03-06T10:00:02+00:00"}
+{"sensor_id": "sensor-D4", "temperature": 105.50, "unit": "celsius", "location": "zone-D4", "timestamp": "2024-03-06T10:00:03+00:00"}
+{"sensor_id": "sensor-A1", "temperature": 33.77, "unit": "celsius", "location": "zone-A1", "timestamp": "2024-03-06T10:00:04+00:00"}
+{"sensor_id": "sensor-B2", "temperature": 67.42, "unit": "celsius", "location": "zone-B2", "timestamp": "2024-03-06T10:00:05+00:00"}

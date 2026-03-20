@@ -1,0 +1,5 @@
+# Kafka producer
+kafka-python==2.0.2
+
+# Flink
+apache-flink==1.19.0
