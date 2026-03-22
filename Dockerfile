@@ -21,7 +21,8 @@ RUN curl -L -o /opt/flink/lib/flink-sql-connector-kafka-3.2.0-1.19.jar \
     https://repo1.maven.org/maven2/org/apache/flink/flink-sql-connector-kafka/3.2.0-1.19/flink-sql-connector-kafka-3.2.0-1.19.jar
 
 # ── Copy Flink jobs into the image ────────────────────────────────
+COPY projects/00_flink_fundamentals/ /opt/flink/jobs/00_flink_fundamentals/
 COPY projects/01_sensor_pipeline/flink_job/ /opt/flink/jobs/01_sensor_pipeline/
 
 # Set PYFLINK_PYTHON so Flink workers use the correct Python
-ENV PYFLINK_PYTHON=/usr/bin/python3.11
+ENV PYFLINK_PYTHON=/usr/bin/python3.1

@@ -1,8 +1,7 @@
 """
 Flink Sensor Pipeline — DataStream API
 ---------------------------------------
-Reads sensor readings from Kafka, enriches high-temp events
-with a severity level, and forwards alerts to another Kafka topic.
+Runs INSIDE the Flink cluster (submitted via JobManager container).
 
 Input  topic : sensor-readings
 Output topic : temp-alerts
@@ -14,12 +13,6 @@ Severity levels:
 """
 
 import json
-import os
-import sys
-
-# Tell Flink's JVM worker to use this exact Python interpreter
-os.environ["PYFLINK_PYTHON"] = sys.executable
-
 from pyflink.common import WatermarkStrategy, Types
 from pyflink.common.serialization import SimpleStringSchema
 from pyflink.datastream import StreamExecutionEnvironment
@@ -31,15 +24,14 @@ from pyflink.datastream.connectors.kafka import (
     DeliveryGuarantee,
 )
 
-
 # ──────────────────────────────────────────
 # CONFIG
 # ──────────────────────────────────────────
-KAFKA_BROKER   = "kafka:29092"       # internal Docker network address
-INPUT_TOPIC    = "sensor-readings"
-OUTPUT_TOPIC   = "temp-alerts"
-GROUP_ID       = "flink-sensor-group"
-ALERT_THRESHOLD = 65.0               # °C — readings above this become alerts
+KAFKA_BROKER    = "kafka:29092"
+INPUT_TOPIC     = "sensor-readings"
+OUTPUT_TOPIC    = "temp-alerts"
+GROUP_ID        = "flink-datastream-group"
+ALERT_THRESHOLD = 65.0
 
 
 def get_severity(temp: float) -> str:
@@ -51,40 +43,40 @@ def get_severity(temp: float) -> str:
         return "WARNING"
 
 
-def enrich_alert(json_str: str) -> str | None:
+def enrich_alert(json_str: str):
     """
-    Parse a sensor JSON string.
-    Return an enriched alert JSON string if temp > threshold, else None.
+    Parse sensor JSON, return enriched alert JSON if temp > threshold, else None.
     """
     try:
         event = json.loads(json_str)
         temp  = float(event["temperature"])
 
         if temp <= ALERT_THRESHOLD:
-            return None                 # filter out normal readings
+            return None
 
+        severity = get_severity(temp)
         alert = {
             "sensor_id"  : event["sensor_id"],
             "temperature": temp,
             "unit"       : event.get("unit", "celsius"),
             "location"   : event.get("location", "unknown"),
-            "severity"   : get_severity(temp),
+            "severity"   : severity,
             "original_ts": event["timestamp"],
             "alert_msg"  : (
-                f"[{get_severity(temp)}] {event['sensor_id']} "
+                f"[{severity}] {event['sensor_id']} "
                 f"reported {temp}°C at {event['location']}"
             ),
         }
         return json.dumps(alert)
 
     except (json.JSONDecodeError, KeyError, ValueError):
-        return None     # drop malformed messages silently
+        return None
 
 
 def main():
     # ── 1. Environment ────────────────────────────────────────────────
     env = StreamExecutionEnvironment.get_execution_environment()
-    env.set_parallelism(4)      # match number of Kafka partitions
+    env.set_parallelism(4)
 
     # ── 2. Kafka Source ───────────────────────────────────────────────
     source = (
